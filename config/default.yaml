@@ -1,0 +1,49 @@
+# lakeFS Garbage Collection Configuration
+# -----------------------------------------
+# This file defines the default settings for the GC workflow.
+# Override any value via CLI flags or environment variables.
+
+# lakeFS server connection
+lakefs:
+  endpoint: "http://localhost:8000/api/v1"
+  access_key_id: ""      # Or set LAKEFS_ACCESS_KEY_ID
+  secret_access_key: ""  # Or set LAKEFS_SECRET_ACCESS_KEY
+
+# Target repository
+repository: "my-repo"
+
+# Retention rules applied before GC runs
+retention:
+  default_retention_days: 14
+  branches:
+    - branch_id: "main"
+      retention_days: 30
+    - branch_id: "develop"
+      retention_days: 14
+
+# Spark GC job configuration
+spark:
+  # Docker image for running the Spark-based GC job
+  image: "treeverse/lakefs-spark-gc:latest"
+  # Spark master URL (used inside the container)
+  master: "local[*]"
+  # Entry point class for the GC Spark job
+  entry_point: "io.treeverse.gc.GarbageCollection"
+  # Region where the storage bucket lives
+  region: "us-east-1"
+  # Extra Spark configuration properties
+  extra_conf: {}
+
+# Verification settings
+verify:
+  # Whether to verify that referenced objects still exist after GC
+  enabled: true
+  # Branch to list objects from for verification
+  ref: "main"
+
+# Scheduling (for periodic GC)
+schedule:
+  # Whether to enable the built-in scheduler
+  enabled: false
+  # Cron expression (default: every Sunday at 02:00 UTC)
+  cron: "0 2 * * 0"
